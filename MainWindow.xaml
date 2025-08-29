@@ -1,0 +1,185 @@
+﻿<Window x:Class="testdemo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:testdemo"
+        mc:Ignorable="d"
+        Title="Capsule Window" 
+        Topmost="True"
+        AllowsTransparency="True" 
+        WindowStyle="None" 
+        Background="Transparent"
+        MouseDown="Window_MouseDown"
+        MouseMove="Window_MouseMove"
+        MouseUp="Window_MouseUp">
+
+    <Window.Resources>
+        <!-- 弹性缓动函数资源 -->
+        <ElasticEase x:Key="ElasticEaseOut" EasingMode="EaseOut" Oscillations="2" Springiness="3" />
+        <QuadraticEase x:Key="QuadraticEaseOut" EasingMode="EaseOut" />
+        <QuadraticEase x:Key="QuadraticEaseInOut" EasingMode="EaseInOut" />
+
+        <!-- 颜色过渡动画 -->
+        <Storyboard x:Key="ColorTransitionStoryboard">
+            <ColorAnimation 
+                Storyboard.TargetName="capsuleBorder"
+                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                Duration="0:0:0.5" />
+        </Storyboard>
+
+        <!-- 缩小动画（拖动时） -->
+        <Storyboard x:Key="ShrinkStoryboard">
+            <DoubleAnimation 
+                Storyboard.TargetName="scaleTransform"
+                Storyboard.TargetProperty="ScaleX"
+                To="0.8" 
+                Duration="0:0:0.5"
+                FillBehavior="HoldEnd">
+                <DoubleAnimation.EasingFunction>
+                    <StaticResource ResourceKey="ElasticEaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation 
+                Storyboard.TargetName="scaleTransform"
+                Storyboard.TargetProperty="ScaleY"
+                To="0.8" 
+                Duration="0:0:0.5"
+                FillBehavior="HoldEnd">
+                <DoubleAnimation.EasingFunction>
+                    <StaticResource ResourceKey="ElasticEaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- 恢复动画（释放拖动时） -->
+        <Storyboard x:Key="GrowStoryboard">
+            <DoubleAnimation 
+                Storyboard.TargetName="scaleTransform"
+                Storyboard.TargetProperty="ScaleX"
+                To="1" 
+                Duration="0:0:0.5"
+                FillBehavior="HoldEnd">
+                <DoubleAnimation.EasingFunction>
+                    <StaticResource ResourceKey="ElasticEaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation 
+                Storyboard.TargetName="scaleTransform"
+                Storyboard.TargetProperty="ScaleY"
+                To="1" 
+                Duration="0:0:0.5"
+                FillBehavior="HoldEnd">
+                <DoubleAnimation.EasingFunction>
+                    <StaticResource ResourceKey="ElasticEaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- 图像位置移动动画 --><!-- 修改目标为存在的元素 -->
+        <Storyboard x:Key="ImageMoveStoryboard">
+            <Int32Animation 
+                x:Name="imageColumnAnimation"
+                Storyboard.TargetName="rightImageContainer"  
+                Storyboard.TargetProperty="(Grid.Column)"
+                Duration="0:0:0.3">
+                <Int32Animation.EasingFunction>
+                    <StaticResource ResourceKey="QuadraticEaseInOut" />
+                </Int32Animation.EasingFunction>
+            </Int32Animation>
+        </Storyboard>
+
+        <!-- 展开动画 - 矩形部分长度变化 -->
+        <Storyboard x:Key="ExpandStoryboard">
+            <DoubleAnimation 
+                x:Name="expandAnimation"
+                Storyboard.TargetName="leftRectangle"
+                Storyboard.TargetProperty="Width"
+                Duration="0:0:1.3"
+                FillBehavior="HoldEnd">
+                <DoubleAnimation.EasingFunction>
+                    <StaticResource ResourceKey="ElasticEaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Window.Resources>
+
+    <!-- 主容器 -->
+    <Grid Margin="12">
+        <!-- 胶囊型窗口的主要容器 -->
+        <Border x:Name="capsuleBorder" x:FieldModifier="internal"
+                BorderThickness="0"
+                MouseEnter="CapsuleBorder_MouseEnter"
+                MouseLeave="CapsuleBorder_MouseLeave"
+                RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+
+            <!-- 胶囊内部布局：左侧矩形 + 右侧半圆 -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="leftRectangle" Width="*" />
+                    <ColumnDefinition x:Name="rightCircle" Width="{Binding ActualHeight, ElementName=capsuleBorder}" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧伸缩区域的开始.png -->
+                <!-- 左侧伸缩区域的开始.png -->
+                <Border Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="-15,-20,-60,-10">
+                    <Grid>
+                        <Image x:Name="startImage" 
+       Source="开始.png"
+       Stretch="Uniform"
+       Width="150"
+       Height="100"
+       Visibility="Collapsed"
+       MouseDown="StartImage_MouseDown"
+       MouseUp="Image_MouseUp">
+                            <Image.RenderTransform>
+                                <ScaleTransform x:Name="startImageScale" ScaleX="1" ScaleY="1" />
+                            </Image.RenderTransform>
+                        </Image>
+
+                        <Image x:Name="settingImage" 
+               Source="设置.png"
+               Stretch="Uniform"
+               Width="60"
+               Height="100"
+               Visibility="Collapsed"
+               Margin="230,15,0,0"  
+               MouseDown="SettingImage_MouseDown"
+               MouseUp="Image_MouseUp">
+                            
+                            <Image.RenderTransform>
+                                <ScaleTransform x:Name="settingImageScale" ScaleX="1" ScaleY="1" />
+                            </Image.RenderTransform>
+                        </Image>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="rightImageContainer"  
+                    Grid.Column="1"
+                        HorizontalAlignment="Stretch" 
+                        VerticalAlignment="Stretch"
+                        ClipToBounds="True">
+                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"><!-- 绑定到新名称 --><!-- 重命名为rightImageContainer --> <!-- 绑定到新名称 -->
+                        <Image x:Name="capsuleImage" 
+                               Source="折叠.png"
+                               Stretch="UniformToFill"
+                               Width="{Binding ActualHeight, ElementName=rightImageContainer}"  
+                            Height="{Binding ActualHeight, ElementName=rightImageContainer}"
+                           
+                            HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="12,0,-15,-25"
+                               MouseDown="CapsuleImage_MouseDown">
+                            <Image.RenderTransform>
+                                <ScaleTransform x:Name="imageScaleTransform" ScaleX="0.6" ScaleY="0.6" />
+                            </Image.RenderTransform>
+                        </Image>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
